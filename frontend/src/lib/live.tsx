@@ -11,7 +11,8 @@ export type LiveStatus = 'connecting' | 'live' | 'offline' | 'manual';
  * instance dan stream panjang memakan kuota, jadi dimatikan saat build (lihat vite.config.ts) dan diganti
  * muat ulang data setiap tab kembali aktif.
  */
-const REALTIME = import.meta.env.VITE_REALTIME !== 'off';
+declare const __REALTIME__: string;
+const REALTIME = __REALTIME__ !== 'off';
 
 type Listener = { topics: LiveTopic[]; onChange: () => void };
 type LiveContextValue = { status: LiveStatus; subscribe: (l: Listener) => () => void };

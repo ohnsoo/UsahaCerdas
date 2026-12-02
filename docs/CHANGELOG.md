@@ -218,3 +218,9 @@ Pembaruan wajib setiap perubahan kode; ikuti `AGENTS.md`.
 - **Alasan:** Log build Vercel menunjukkan npm melewati install script dependensi (`@prisma/client`, `@prisma/engines`: "not yet covered by allowScripts"), sehingga Prisma Client tidak dibuat.
 - **File:** `vercel.json` (`buildCommand` menjadi `npm run db:generate && npm run build -w frontend`).
 - **Pengujian:** Belum diuji; diverifikasi lewat deploy Vercel berikutnya.
+
+### Fix build Vercel: flag realtime tanpa `import.meta.env`
+- **Tipe:** Fix / deployment.
+- **Alasan:** Build di Vercel gagal `TS2339: Property 'env' does not exist on type 'ImportMeta'` di `live.tsx` walau lolos di lokal.
+- **File:** `frontend/src/lib/live.tsx`, `frontend/vite.config.ts` (konstanta global `__REALTIME__` lewat `define`), `frontend/src/vite-env.d.ts` (dihapus).
+- **Pengujian:** Build frontend bersih (tanpa tsbuildinfo) dengan `VERCEL=1`: PASS, bundle tanpa `/api/events`. Deploy Vercel belum diverifikasi.
