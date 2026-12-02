@@ -230,3 +230,8 @@ Pembaruan wajib setiap perubahan kode; ikuti `AGENTS.md`.
 - **Alasan:** Env `NODE_ENV=production` membuat `npm install` di Vercel melewati devDependencies, sehingga `vite: command not found`.
 - **File:** `vercel.json` (`installCommand` menjadi `npm install --include=dev`).
 - **Pengujian:** Belum diuji; diverifikasi lewat deploy Vercel berikutnya.
+
+### Verifikasi deploy Vercel
+- **Tipe:** Verifikasi (tanpa perubahan kode).
+- **Hasil:** Deploy commit `6dc789e` berhasil di https://usahacerdas.vercel.app. `curl`: `/api/health` 200, `/` dan `/app` 200, `/api/auth/me` tanpa sesi 401. Pengguna menguji manual di browser: registrasi akun dan login berhasil.
+- **Catatan:** Database produksi masih sama dengan development; rate limiting belum ada.
