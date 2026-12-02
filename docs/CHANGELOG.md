@@ -212,3 +212,9 @@ Pembaruan wajib setiap perubahan kode; ikuti `AGENTS.md`.
 - **File:** `api/index.ts` (baru, entry fungsi Vercel yang mengekspor app Express), `vercel.json` (baru: build frontend, rewrite `/api/*` ke fungsi, fallback SPA, region `sin1`), `package.json` (`"type": "module"`), `backend/package.json` (`postinstall: prisma generate`), `backend/src/app.ts` (`CLIENT_ORIGIN` boleh beberapa origin dipisah koma), `frontend/vite.config.ts`, `frontend/src/vite-env.d.ts` (baru), `frontend/src/lib/live.tsx`, `frontend/src/components/app-shell.tsx` (SSE mati otomatis saat build di Vercel, diganti muat ulang data saat tab aktif lagi; status "Sinkron saat dibuka"), `docs/DECISIONS.md` (ADR-007).
 - **Pengujian:** `npm run typecheck`: PASS. Build frontend dengan `VERCEL=1`: PASS, bundle tidak lagi memanggil `/api/events`. Smoke test `api/index.ts` lewat server HTTP lokal: `/api/health` 200, `/api/auth/me` tanpa sesi 401, origin asing 403, semuanya PASS. `npm test` lewat transaction pooler dihentikan pengguna sebelum selesai (hasil tidak diketahui; mungkin tersisa akun `uji-*@usahacerdas.test`). Deploy di Vercel belum diverifikasi.
 - **Catatan/risiko:** Di Vercel, `DATABASE_URL` sebaiknya transaction pooler (port 6543, `?pgbouncer=true&connection_limit=1&pool_timeout=20&connect_timeout=30`); `DIRECT_URL` tetap session pooler 5432. `CLIENT_ORIGIN` harus sama persis dengan domain Vercel; preview deployment memakai domain lain sehingga POST ditolak 403. Database produksi sama dengan development.
+
+### Fix build Vercel: jalankan `prisma generate` eksplisit
+- **Tipe:** Fix / deployment.
+- **Alasan:** Log build Vercel menunjukkan npm melewati install script dependensi (`@prisma/client`, `@prisma/engines`: "not yet covered by allowScripts"), sehingga Prisma Client tidak dibuat.
+- **File:** `vercel.json` (`buildCommand` menjadi `npm run db:generate && npm run build -w frontend`).
+- **Pengujian:** Belum diuji; diverifikasi lewat deploy Vercel berikutnya.
