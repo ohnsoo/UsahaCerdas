@@ -35,6 +35,12 @@
 - **Batasan:** Daftar koneksi disimpan di memori proses, jadi hanya berlaku untuk satu instance backend. Bila backend di-scale ke beberapa instance, perlu pub/sub bersama (mis. Postgres LISTEN/NOTIFY atau Redis). Reverse proxy di production harus tidak mem-buffer respons `text/event-stream`.
 - **Bukan:** Integrasi bank/QRIS otomatis. Transaksi tetap dicatat manual; yang realtime hanya tampilannya.
 
+## ADR-007: Deploy di Vercel, realtime SSE dimatikan di sana (2026-12-02)
+- **Status:** Accepted.
+- **Keputusan:** Frontend disajikan statis oleh Vercel; Express berjalan sebagai satu fungsi serverless (`api/index.ts`) di domain yang sama, jadi cookie `SameSite=Strict` tetap berlaku. Build di Vercel mematikan SSE (ADR-006) dan frontend memuat ulang data saat tab aktif kembali.
+- **Alasan:** Pilihan pengguna. Di serverless, daftar koneksi SSE tidak terbagi antar instance dan stream panjang memakan kuota durasi fungsi.
+- **Konsekuensi:** Perubahan dari perangkat lain tidak tampil instan. Koneksi database lewat transaction pooler Supabase. Untuk realtime penuh, pindah ke host Node yang berjalan terus atau pakai pub/sub bersama.
+
 ## ADR-007: Eksperimen ML di folder `ml/` dengan Python, data sintetis, dan evaluasi per template (2026-11-24)
 - **Status:** Dibatalkan (2026-11-24). Tugas kelas hanya meminta penjelasan bagaimana AI menyelesaikan masalah, bukan model di dalam project, sehingga folder `ml/` dihapus dan tidak ada model AI di aplikasi. Isi di bawah disimpan sebagai riwayat; kodenya ada di commit `bee86c5`.
 - **Keputusan:** Kode ML ditulis dengan Python (pandas, scikit-learn) di `ml/`, terpisah dari aplikasi Node. Dataset awal sintetis karena data asli aplikasi belum cukup. Kategori mengikuti 6 kategori bawaan aplikasi agar model bisa dipasang ke aplikasi.

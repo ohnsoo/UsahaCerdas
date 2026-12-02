@@ -26,6 +26,7 @@ const liveLabel: Record<LiveStatus, { text: string; dot: string; title: string }
   live: { text: 'Tersinkron', dot: 'bg-income', title: 'Perubahan dari perangkat lain langsung tampil.' },
   connecting: { text: 'Menyambung...', dot: 'bg-capital animate-pulse', title: 'Menyambung ulang ke server.' },
   offline: { text: 'Offline', dot: 'bg-muted-foreground', title: 'Tidak terhubung ke server. Data akan dimuat ulang saat tersambung lagi.' },
+  manual: { text: 'Sinkron saat dibuka', dot: 'bg-income', title: 'Perubahan dari perangkat lain dimuat ulang saat tab ini dibuka kembali.' },
 };
 
 function LiveIndicator() {

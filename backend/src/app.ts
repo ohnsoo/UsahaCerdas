@@ -11,7 +11,8 @@ import { clientIdOf, notify, openStream, type LiveTopic } from './live.js';
 
 export const app = express();
 export const prisma = new PrismaClient();
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+// Boleh lebih dari satu origin, dipisah koma (mis. domain produksi Vercel + domain kustom).
+const CLIENT_ORIGINS = (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',').map(o => o.trim().replace(/\/$/, '')).filter(Boolean);
 const JWT_SECRET = process.env.JWT_SECRET || '';
 if (JWT_SECRET.length < 32 || JWT_SECRET.includes('GANTI_DENGAN')) {
   throw new Error('Konfigurasikan JWT_SECRET acak minimal 32 karakter di backend/.env.');
@@ -19,13 +20,13 @@ if (JWT_SECRET.length < 32 || JWT_SECRET.includes('GANTI_DENGAN')) {
 
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(cors({ origin: CLIENT_ORIGIN, credentials: true }));
+app.use(cors({ origin: CLIENT_ORIGINS, credentials: true }));
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 app.use((req, res, next) => {
   if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
     const origin = req.get('origin');
-    if (origin && origin !== CLIENT_ORIGIN) {
+    if (origin && !CLIENT_ORIGINS.includes(origin)) {
       res.status(403).json({ error: 'Origin tidak diizinkan.' }); return;
     }
     // Handler DELETE tidak membaca body, jadi tidak wajib JSON. Proxy (mis. Vite) bisa meneruskan DELETE

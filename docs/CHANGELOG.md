@@ -203,3 +203,12 @@ Pembaruan wajib setiap perubahan kode; ikuti `AGENTS.md`.
 - **File:** `ml/**` (dihapus), `README.md`, `.gitignore`, `docs/DECISIONS.md`, `docs/CHANGELOG.md`.
 - **Pengujian:** `git ls-files ml` kosong dan folder `ml/` tidak ada lagi di disk. Kode aplikasi tidak disentuh, jadi tes aplikasi tidak dijalankan ulang.
 - **Catatan:** Kode ML masih bisa dilihat atau dipulihkan dari riwayat git (commit `bee86c5`).
+
+## 2026-12-02
+
+### Persiapan deploy ke Vercel
+- **Tipe:** Deployment / konfigurasi.
+- **Alasan:** Pengguna memilih Vercel (serverless) dengan database Supabase yang sama.
+- **File:** `api/index.ts` (baru, entry fungsi Vercel yang mengekspor app Express), `vercel.json` (baru: build frontend, rewrite `/api/*` ke fungsi, fallback SPA, region `sin1`), `package.json` (`"type": "module"`), `backend/package.json` (`postinstall: prisma generate`), `backend/src/app.ts` (`CLIENT_ORIGIN` boleh beberapa origin dipisah koma), `frontend/vite.config.ts`, `frontend/src/vite-env.d.ts` (baru), `frontend/src/lib/live.tsx`, `frontend/src/components/app-shell.tsx` (SSE mati otomatis saat build di Vercel, diganti muat ulang data saat tab aktif lagi; status "Sinkron saat dibuka"), `docs/DECISIONS.md` (ADR-007).
+- **Pengujian:** `npm run typecheck`: PASS. Build frontend dengan `VERCEL=1`: PASS, bundle tidak lagi memanggil `/api/events`. Smoke test `api/index.ts` lewat server HTTP lokal: `/api/health` 200, `/api/auth/me` tanpa sesi 401, origin asing 403, semuanya PASS. `npm test` lewat transaction pooler dihentikan pengguna sebelum selesai (hasil tidak diketahui; mungkin tersisa akun `uji-*@usahacerdas.test`). Deploy di Vercel belum diverifikasi.
+- **Catatan/risiko:** Di Vercel, `DATABASE_URL` sebaiknya transaction pooler (port 6543, `?pgbouncer=true&connection_limit=1&pool_timeout=20&connect_timeout=30`); `DIRECT_URL` tetap session pooler 5432. `CLIENT_ORIGIN` harus sama persis dengan domain Vercel; preview deployment memakai domain lain sehingga POST ditolak 403. Database produksi sama dengan development.

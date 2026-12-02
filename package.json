@@ -2,7 +2,11 @@
   "name": "usahacerdas",
   "private": true,
   "version": "0.1.0",
-  "workspaces": ["frontend", "backend"],
+  "type": "module",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
   "scripts": {
     "dev": "concurrently -n FRONTEND,BACKEND -c blue,green \"npm run dev -w frontend\" \"npm run dev -w backend\"",
     "build": "npm run build -w backend && npm run build -w frontend",
@@ -19,6 +23,10 @@
     "hooks:install": "node scripts/install-hooks.mjs",
     "check:changelog": "node scripts/check-changelog.mjs"
   },
-  "devDependencies": { "concurrently": "^9.1.2" },
-  "engines": { "node": ">=20" }
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

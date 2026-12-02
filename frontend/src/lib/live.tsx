@@ -4,7 +4,14 @@ import { useAuth } from '@/lib/auth';
 
 /** Topik yang dikirim backend lewat GET /api/events (lihat backend/src/live.ts). */
 export type LiveTopic = 'transactions' | 'accounts' | 'categories' | 'business';
-export type LiveStatus = 'connecting' | 'live' | 'offline';
+export type LiveStatus = 'connecting' | 'live' | 'offline' | 'manual';
+
+/**
+ * Realtime SSE butuh server yang berjalan terus. Di hosting serverless (Vercel) koneksi tidak terbagi antar
+ * instance dan stream panjang memakan kuota, jadi dimatikan saat build (lihat vite.config.ts) dan diganti
+ * muat ulang data setiap tab kembali aktif.
+ */
+const REALTIME = import.meta.env.VITE_REALTIME !== 'off';
 
 type Listener = { topics: LiveTopic[]; onChange: () => void };
 type LiveContextValue = { status: LiveStatus; subscribe: (l: Listener) => () => void };
@@ -22,9 +29,25 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   const refreshRef = useRef(refresh);
   refreshRef.current = refresh;
   const listeners = useRef(new Set<Listener>());
-  const [status, setStatus] = useState<LiveStatus>('connecting');
+  const [status, setStatus] = useState<LiveStatus>(REALTIME ? 'connecting' : 'manual');
 
   useEffect(() => {
+    if (REALTIME) return;
+    // Mode tanpa SSE: data dari perangkat lain muncul saat tab dibuka lagi (paling sering tiap 15 detik).
+    let last = Date.now();
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 15_000) return;
+      last = Date.now();
+      for (const l of listeners.current) l.onChange();
+      void refreshRef.current();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => { document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('focus', onVisible); };
+  }, []);
+
+  useEffect(() => {
+    if (!REALTIME) return;
     let source: EventSource | null = null;
     let retry: ReturnType<typeof setTimeout> | undefined;
     let connectedBefore = false;
