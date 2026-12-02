@@ -224,3 +224,9 @@ Pembaruan wajib setiap perubahan kode; ikuti `AGENTS.md`.
 - **Alasan:** Build di Vercel gagal `TS2339: Property 'env' does not exist on type 'ImportMeta'` di `live.tsx` walau lolos di lokal.
 - **File:** `frontend/src/lib/live.tsx`, `frontend/vite.config.ts` (konstanta global `__REALTIME__` lewat `define`), `frontend/src/vite-env.d.ts` (dihapus).
 - **Pengujian:** Build frontend bersih (tanpa tsbuildinfo) dengan `VERCEL=1`: PASS, bundle tanpa `/api/events`. Deploy Vercel belum diverifikasi.
+
+### Fix build Vercel: pasang devDependencies
+- **Tipe:** Fix / deployment.
+- **Alasan:** Env `NODE_ENV=production` membuat `npm install` di Vercel melewati devDependencies, sehingga `vite: command not found`.
+- **File:** `vercel.json` (`installCommand` menjadi `npm install --include=dev`).
+- **Pengujian:** Belum diuji; diverifikasi lewat deploy Vercel berikutnya.
